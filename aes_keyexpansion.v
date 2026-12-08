@@ -17,7 +17,7 @@ module aes_keyexpansion(
     wire [31:0] r;
     wire [31:0] c;
 
-    aes_rotword rot(.in(previous[31:0]), .out(s));
+    aes_rotword rot(.in(previous[31:0]), .out(r));
     aes_subword sub(.in(r), .out(s));
     aes_rcon con(.round(round + 1'b1), .out(c));
     
@@ -26,10 +26,10 @@ module aes_keyexpansion(
     wire [31:0] n2;
     wire [31:0] n3;
     
-    assign n0 = previous[31:0] ^ s ^ c;
-    assign n1 = previous[63:32] ^ current[31:0];
-    assign n2 = previous[95:64] ^ current[63:32];
-    assign n3 = previous[127:96] ^ current[95:64];
+    assign n0 = current[31:0] ^ s ^ c;
+    assign n1 = current[63:32] ^ n0;
+    assign n2 = current[95:64] ^ n1;
+    assign n3 = current[127:96] ^ n2;
     
     initial begin
         current <= key;
@@ -43,7 +43,7 @@ module aes_keyexpansion(
             previous <= key;
             round <= 0;
         end
-        else if (enable && round < 10) begin
+        else if ((enable && round == 0) || round < 10) begin //Enable is pulsed
             round <= round + 1'b1;
             previous <= current;
             current <= {n3, n2, n1, n0};

@@ -15,7 +15,6 @@ module aes_cipher(
     //0: Initial ARK
     //1-9: Rounds 1 thru 9
     //10: SB, SR, ARK
-    //11: Data out
 
     reg [3:0] state;
     reg [127:0] current;
@@ -46,11 +45,11 @@ module aes_cipher(
             state <= 1;
             current <= key ^ in; //Having AddRoundKey() as a separate module felt unnecessary.
         end
-        else if (state < 11) begin
+        else if (state < 11 && state) begin
             state <= state + 1;
             current <= mixed ^ rkey;
         end
-        else if (state == 11) begin
+        else if (state == 10) begin
             state <= 0;
             current <= shifted ^ rkey;
             done <= 1;
