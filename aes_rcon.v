@@ -12,17 +12,17 @@ module aes_rcon(
 
     always @(*) begin
         case (round)
-            default: rc <= 0;
-            1: rc <= 8'h01;
-            2: rc <= 8'h02;
-            3: rc <= 8'h04;
-            4: rc <= 8'h08;
-            5: rc <= 8'h10;
-            6: rc <= 8'h20;
-            7: rc <= 8'h40;
-            8: rc <= 8'h80;
-            9: rc <= 8'h1B;
-            10: rc <= 8'h36;
+            default: rc = 0;
+            1: rc = 8'h01;
+            2: rc = 8'h02;
+            3: rc = 8'h04;
+            4: rc = 8'h08;
+            5: rc = 8'h10;
+            6: rc = 8'h20;
+            7: rc = 8'h40;
+            8: rc = 8'h80;
+            9: rc = 8'h1B;
+            10: rc = 8'h36;
         endcase
     end
 

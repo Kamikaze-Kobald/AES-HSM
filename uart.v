@@ -1,4 +1,6 @@
+`timescale 1ns / 1ps
 
+//I stole this from the internet.
 
 module uart_rx #(
     parameter integer CLK_FREQ = 100_000_000,

@@ -16,14 +16,11 @@ module aes_top(
     
     wire [127:0] cipherblock;
     wire [127:0] invblock;
-
-    wire cipher_rst; //Reset for cipher and invcipher.
-    assign cipher_rst = rst | !state;
     
     wire cipherdone, invdone;
 
-    aes_cipher encrypt(.rst(cipher_rst), .clk(clk), .key(key), .enable(enable), .done(cipherdone), .in(iblock), .out(cipherblock));
-    aes_invcipher decrypt(.rst(cipher_rst), .clk(clk), .key(key), .enable(enable), .done(invdone), .in(iblock), .out(invblock));
+    aes_cipher encrypt (.rst(rst), .clk(clk), .key(key), .enable(enable), .done(cipherdone), .in(iblock), .out(cipherblock));
+    aes_invcipher decrypt (.rst(rst), .clk(clk), .key(key), .enable(enable), .done(invdone), .in(iblock), .out(invblock));
 
     initial begin
         state = 0;
