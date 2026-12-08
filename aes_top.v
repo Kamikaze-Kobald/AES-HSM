@@ -12,7 +12,10 @@ module aes_top(
     output reg done
 );
     reg state;
-    reg [127:0] key = 127'h0;
+    reg [127:0] key = 0;
+    
+    wire [127:0] cipherblock;
+    wire [127:0] invblock;
 
     wire cipher_rst; //Reset for cipher and invcipher.
     assign cipher_rst = rst | !state;

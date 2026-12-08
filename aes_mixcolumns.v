@@ -14,29 +14,23 @@ module aes_mixcolumns(
     input wire [127:0] b_in,
     output wire [127:0] b_out
 );
-    assign b_out[7:0] = (2 & b_in[7:0]) ^ (3 & b_in[15:8]) ^ b_in[23:16] ^ b_in[31:24];
-    assign b_out[15:8] = b_in[7:0] ^ (2 & b_in[15:8]) ^ (3 & b_in[23:16]) ^ b_in[31:24];
-    assign b_out[23:16] = b_in[7:0] ^ b_in[15:8] ^ (2 & b_in[23:16]) ^ (3 & b_in[31:24]);
-    assign b_out[31:24] = (3 & b_in[7:0]) ^ b_in[15:8] ^ b_in[23:16] ^ (2 & b_in[31:24]);
+    function [7:0] xtimes; //Didn't know functions were a thing in Verilog. Neat!
+        input [7:0] a;
+        xtimes = (a << 1) ^ (a[7] ? 8'h1b : 8'h00);
+    endfunction
+    
+    function [31:0] mix;
+        input [31:0] in;
+        mix = {
+            xtime(in[31:24]) ^ xtime(in[23:16]) ^ in[23:16] ^ in[15:8] ^ in[7:0],
+            in[31:24] ^ xtime(in[23:16]) ^ xtime(in[15:8]) ^ in[15:8] ^ in[7:0],
+            in[31:24] ^ in[23:16] ^ xtime(in[15:8]) ^ xtime(in[7:0]) ^ in[7:0],
+            xtime(in[31:24]) ^ in[31:24] ^ in[23:16] ^ in[15:8] ^ xtime(in[7:0])
+        };
+    endfunction
 
-    assign b_out[39:32] = (2 & b_in[39:32]) ^ (3 & b_in[47:40]) ^ b_in[55:48] ^ b_in[63:56];
-    assign b_out[47:40] = b_in[39:32] ^ (2 & b_in[47:40]) ^ (3 & b_in[55:48]) ^ b_in[63:56];
-    assign b_out[55:48] = b_in[39:32] ^ b_in[47:40] ^ (2 & b_in[55:48]) ^ (3 & b_in[63:56]);
-    assign b_out[63:56] = (3 & b_in[39:32]) ^ b_in[47:40] ^ b_in[55:48] ^ (2 & b_in[63:56]);
-
-    assign b_out[71:64] = (2 & b_in[71:64]) ^ (3 & b_in[79:72]) ^ b_in[87:80] ^ b_in[95:88];
-    assign b_out[79:72] = b_in[71:64] ^ (2 & b_in[79:72]) ^ (3 & b_in[87:80]) ^ b_in[95:88];
-    assign b_out[87:80] = b_in[71:64] ^ b_in[79:72] ^ (2 & b_in[87:80]) ^ (3 & b_in[95:88]);
-    assign b_out[95:88] = (3 & b_in[71:64]) ^ b_in[79:72] ^ b_in[87:80] ^ (2 & b_in[95:88]);
-
-    assign b_out[103:96] = (2 & b_in[103:96]) ^ (3 & b_in[111:104]) ^ b_in[119:112] ^ b_in[127:120];
-    assign b_out[111:104] = b_in[103:96] ^ (2 & b_in[111:104]) ^ (3 & b_in[119:112]) ^ b_in[127:120];
-    assign b_out[119:112] = b_in[103:96] ^ b_in[111:104] ^ (2 & b_in[119:112]) ^ (3 & b_in[127:120]);
-    assign b_out[127:120] = (3 & b_in[103:96]) ^ b_in[111:104] ^ b_in[119:112] ^ (2 & b_in[127:120]);
+    assign b_out[127:96] = mix(b_in[127:96]);
+    assign b_out[95:64]  = mix(b_in[95:64]);
+    assign b_out[63:32]  = mix(b_in[63:32]);
+    assign b_out[31:0]   = mix(b_in[31:0]);
 endmodule
-
-//for i in [0,1,2,3]
-//assign b_out[{32 * i + 7}:{32 * i}] = (2 & b_in[{32 * i + 7}:{32 * i}]) ^ (3 & b_in[{32 * i + 15}:{32 * i + 8}]) ^ b_in[{32 * i + 23}:{32 * i + 16}] ^ b_in[{32 * i + 31}:{32 * i + 24}];
-//assign b_out[{32 * i + 15}:{32 * i + 8}] = b_in[{32 * i + 7}:{32 * i}] ^ (2 & b_in[{32 * i + 15}:{32 * i + 8}]) ^ (3 & b_in[{32 * i + 23}:{32 * i + 16}]) ^ b_in[{32 * i + 31}:{32 * i + 24}];
-//assign b_out[{32 * i + 23}:{32 * i + 16}] = b_in[{32 * i + 7}:{32 * i}] ^ b_in[{32 * i + 15}:{32 * i + 8}] ^ (2 & b_in[{32 * i + 23}:{32 * i + 16}]) ^ (3 & b_in[{32 * i + 31}:{32 * i + 24}]);\n
-//assign b_out[{32 * i + 31}:{32 * i + 24}] = (3 & b_in[{32 * i + 7}:{32 * i}]) ^ b_in[{32 * i + 15}:{32 * i + 8}] ^ b_in[{32 * i + 23}:{32 * i + 16}] ^ (2 & b_in[{32 * i + 31}:{32 * i + 24}]);

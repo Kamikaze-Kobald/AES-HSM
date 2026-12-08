@@ -11,13 +11,12 @@ module aes_keyexpansion(
 );
     reg [127:0] current = 0; //Current key.
     reg [3:0] round = 0; //Current round. 0 means use original key.
-    reg [127:0] previous = 0;
     
     wire [31:0] s;
     wire [31:0] r;
     wire [31:0] c;
 
-    aes_rotword rot(.in(previous[31:0]), .out(r));
+    aes_rotword rot(.in(current[31:0]), .out(r));
     aes_subword sub(.in(r), .out(s));
     aes_rcon con(.round(round + 1'b1), .out(c));
     
@@ -30,22 +29,14 @@ module aes_keyexpansion(
     assign n1 = current[63:32] ^ n0;
     assign n2 = current[95:64] ^ n1;
     assign n3 = current[127:96] ^ n2;
-    
-    initial begin
-        current <= key;
-        previous <= key;
-        round <= 0;
-    end
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             current <= key;
-            previous <= key;
             round <= 0;
         end
-        else if ((enable && round == 0) || round < 10) begin //Enable is pulsed
+        else if (round < 10 && (enable || round > 0)) begin //Enable is pulsed
             round <= round + 1'b1;
-            previous <= current;
             current <= {n3, n2, n1, n0};
         end
     end

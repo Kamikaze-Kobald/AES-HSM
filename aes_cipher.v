@@ -45,7 +45,7 @@ module aes_cipher(
             state <= 1;
             current <= key ^ in; //Having AddRoundKey() as a separate module felt unnecessary.
         end
-        else if (state < 11 && state) begin
+        else if (state < 10 && state) begin
             state <= state + 1;
             current <= mixed ^ rkey;
         end
