@@ -1,7 +1,5 @@
 `timescale 1ns / 1ps
 
-//I stole this from the internet.
-
 module uart_rx #(
     parameter integer CLK_FREQ = 100_000_000,
     parameter integer BAUD_RATE = 9600
@@ -137,7 +135,6 @@ module uart_rx #(
     end
 
 endmodule
-
 
 module uart_tx #(
     parameter integer CLK_FREQ = 100_000_000,

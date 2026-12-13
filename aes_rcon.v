@@ -26,5 +26,5 @@ module aes_rcon(
         endcase
     end
 
-    assign out = {rc, 24'b0};
+    assign out = {24'b0, rc};
 endmodule

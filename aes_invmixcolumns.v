@@ -70,10 +70,10 @@ module aes_invmixcolumns(
         input [31:0] in;
         begin
             invmix = {
-                mul0e(in[31:24]) ^ mul0b(in[23:16]) ^ mul0d(in[15:8])  ^ mul09(in[7:0]),
-                mul09(in[31:24]) ^ mul0e(in[23:16]) ^ mul0b(in[15:8])  ^ mul0d(in[7:0]),
-                mul0d(in[31:24]) ^ mul09(in[23:16]) ^ mul0e(in[15:8])  ^ mul0b(in[7:0]),         
-                mul0b(in[31:24]) ^ mul0d(in[23:16]) ^ mul09(in[15:8])  ^ mul0e(in[7:0])
+                mul0b(in[7:0]) ^ mul0d(in[15:8]) ^ mul09(in[23:16]) ^ mul0e(in[31:24]), // Row 3
+                mul0d(in[7:0]) ^ mul09(in[15:8]) ^ mul0e(in[23:16]) ^ mul0b(in[31:24]), // Row 2
+                mul09(in[7:0]) ^ mul0e(in[15:8]) ^ mul0b(in[23:16]) ^ mul0d(in[31:24]), // Row 1
+                mul0e(in[7:0]) ^ mul0b(in[15:8]) ^ mul0d(in[23:16]) ^ mul09(in[31:24])  // Row 0
             };
         end
     endfunction

@@ -7,8 +7,12 @@ module top(
     input wire clk,
     input wire rst,
     input wire rx,
+    input wire [15:0] sw, //Assigning key to board switches; will add pseudorandom generator later
+    output wire [15:0] led,
     output wire tx
 );
+    assign led = sw;
+
     reg [2:0] state;
 
     reg [127:0] block;
@@ -30,7 +34,7 @@ module top(
 
     uart_rx receiver (.clk(clk), .rst(rst), .rx(rx), .data_out(rx_data), .data_valid(rx_valid));
     uart_tx transmitter (.clk(clk), .rst(rst), .tx_start(tx_start), .data_in(tx_data), .tx(tx), .tx_done(tx_done));
-    aes_top aes (.operation(op), .enable(aes_enable), .rst(rst), .clk(clk), .iblock(block), .oblock(oblock), .done(aes_done));
+    aes_top aes (.operation(op), .enable(aes_enable), .rst(rst), .clk(clk), .iblock(block), .oblock(oblock), .done(aes_done), .tempkey(sw));
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
@@ -53,7 +57,7 @@ module top(
                 //Read
                 0: begin
                     if (rx_valid) begin
-                        if (rx_count < 16) block[rx_count * 8-:8] <= rx_data;
+                        if (rx_count < 16) block[rx_count * 8 +: 8] <= rx_data;
                         else op <= rx_data[0];
                         if (rx_count == 16) begin
                             rx_count <= 0;
@@ -65,8 +69,10 @@ module top(
 
                 1: begin // Start AES
                     aes_enable <= 1;
-                    state <= 2;
+                    state <= 5;
                 end
+
+                5: state <= 2; // Need to wait a cycle for aes_top to drop done
 
                 2: begin // Wait for AES
                     if (aes_done) begin

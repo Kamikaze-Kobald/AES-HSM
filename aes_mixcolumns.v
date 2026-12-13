@@ -22,10 +22,10 @@ module aes_mixcolumns(
     function [31:0] mix;
         input [31:0] in;
         mix = {
-            xtimes(in[31:24]) ^ xtimes(in[23:16]) ^ in[23:16] ^ in[15:8] ^ in[7:0],
-            in[31:24] ^ xtimes(in[23:16]) ^ xtimes(in[15:8]) ^ in[15:8] ^ in[7:0],
-            in[31:24] ^ in[23:16] ^ xtimes(in[15:8]) ^ xtimes(in[7:0]) ^ in[7:0],
-            xtimes(in[31:24]) ^ in[31:24] ^ in[23:16] ^ in[15:8] ^ xtimes(in[7:0])
+            xtimes(in[7:0]) ^ in[7:0] ^ in[15:8] ^ in[23:16] ^ xtimes(in[31:24]),
+            in[7:0] ^ in[15:8] ^ xtimes(in[23:16]) ^ xtimes(in[31:24]) ^ in[31:24],
+            in[7:0] ^ xtimes(in[15:8]) ^ xtimes(in[23:16]) ^ in[23:16] ^ in[31:24],
+            xtimes(in[7:0]) ^ xtimes(in[15:8]) ^ in[15:8] ^ in[23:16] ^ in[31:24]
         };
     endfunction
 

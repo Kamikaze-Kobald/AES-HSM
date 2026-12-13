@@ -7,20 +7,23 @@ module aes_top(
     input wire enable,
     input wire rst,
     input wire clk,
+    input wire [15:0] tempkey,
     input wire [127:0] iblock,
     output reg [127:0] oblock,
     output reg done
 );
     reg state;
-    reg [127:0] key = 0;
+    wire [127:0] key;
+    
+    assign key = {112'b0, tempkey};
     
     wire [127:0] cipherblock;
     wire [127:0] invblock;
     
     wire cipherdone, invdone;
 
-    aes_cipher encrypt (.rst(rst), .clk(clk), .key(key), .enable(enable), .done(cipherdone), .in(iblock), .out(cipherblock));
-    aes_invcipher decrypt (.rst(rst), .clk(clk), .key(key), .enable(enable), .done(invdone), .in(iblock), .out(invblock));
+    aes_cipher encrypt (.rst(rst), .clk(clk), .key(tempkey), .enable(enable), .done(cipherdone), .in(iblock), .out(cipherblock));
+    aes_invcipher decrypt (.rst(rst), .clk(clk), .key(tempkey), .enable(enable), .done(invdone), .in(iblock), .out(invblock));
 
     initial begin
         state = 0;
@@ -42,12 +45,9 @@ module aes_top(
                 oblock <= operation ? cipherblock : invblock;
             end
         end
-        else begin //Idle
-            done <= 1;
-            if (enable) begin
-                state <= 1;
-                
-            end
+        else if (enable) begin //Switch out of idle
+            state <= 1;
+            done <= 0;
         end
     end
 endmodule
