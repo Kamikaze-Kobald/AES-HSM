@@ -1,11 +1,12 @@
-/* Usage:
-//   ./aes_client <port> -e "some text"	  -> prints ciphertext as hex
-//   ./aes_client <port> -d <ciphertext hex> -> prints plaintext
+/*
+Usage:
+	./aes_client <port> -e "some text"	  -> prints ciphertext as hex
+	./aes_client <port> -d <ciphertext hex> -> prints plaintext
 
-*///
-// ECB mode with PKCS#7 padding. Each 16-byte block is sent to the FPGA as
-// 16 data bytes (byte 0 first) + 1 op byte (1 = encrypt, 0 = decrypt),
-// and 16 bytes come back. Testing only: ECB leaks repeated blocks.
+
+16 data bytes (byte 0 first) + 1 op byte (1 = encrypt, 0 = decrypt), returns 16 bytes
+Testing only :(
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
